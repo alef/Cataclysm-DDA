@@ -4,13 +4,13 @@ on:
   push:
     branches:
     - master
-    - CataAnlyzer-preset-test
+    - CataAnalyzer-preset-test
     # paths:
     # - '**.py'
   pull_request:
     branches:
     - master
-    - CataAnlyzer-preset-test
+    - CataAnalyzer-preset-test
     # paths:
     # - '**.py'
 
