@@ -4,6 +4,7 @@ on:
   push:
     branches:
     - master
+    - CataAnlyzer-preset-test
     paths:
     - '**.py'
   pull_request:
