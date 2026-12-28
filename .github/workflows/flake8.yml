@@ -5,13 +5,14 @@ on:
     branches:
     - master
     - CataAnlyzer-preset-test
-    paths:
-    - '**.py'
+    # paths:
+    # - '**.py'
   pull_request:
     branches:
     - master
-    paths:
-    - '**.py'
+    - CataAnlyzer-preset-test
+    # paths:
+    # - '**.py'
 
 permissions:
   contents: read
