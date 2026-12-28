@@ -4,10 +4,12 @@ on:
   push:
     branches:
     - master
+    - CataAnalyzer-preset-test
 
   pull_request:
     branches:
     - master
+    - CataAnalyzer-preset-test
     types: [opened, reopened, synchronize, ready_for_review]
 
 # We only care about the latest revision of a PR, so cancel all previous instances.
