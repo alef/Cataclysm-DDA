@@ -1,18 +1,16 @@
 name: Build SDL3 .deb
 
 env:
-  SDL3_VERSION: 3.4.10+ds-1
-  SDL3_IMAGE_VERSION: 3.4.4+ds-2
-  SDL3_TTF_VERSION: 3.2.2+ds-2
-  SDL3_MIXER_VERSION: 3.2.4+ds-1
+  SDL3_VERSION: 3.4.10
+  SDL3_IMAGE_VERSION: 3.4.4
+  SDL3_TTF_VERSION: 3.2.2
+  SDL3_MIXER_VERSION: 3.2.4
 
 on:
   push:
     branches:
       - CataAnalyzer-preset-test
   workflow_dispatch:
-
-
 
 jobs:
   build:
@@ -26,47 +24,49 @@ jobs:
         working-directory: /tmp
     steps:
       - id: install-tools
+        name: Install Packaging Tools
         shell: sudo bash {0}
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
             dpkg-dev debhelper devscripts build-essential fakeroot
       - id: fetch-sdl3
+        name: Get the Ubuntu Packages Sources
         run: |
-          test -d libsdl3-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3/${SDL3_VERSION}/libsdl3_${SDL3_VERSION}.dsc"
-          test -d libsdl3-image-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3-image/${SDL3_IMAGE_VERSION}/libsdl3-image_${SDL3_IMAGE_VERSION}.dsc"
-          test -d libsdl3-ttf-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3-ttf/${SDL3_TTF_VERSION}/libsdl3-ttf_${SDL3_TTF_VERSION}.dsc"
-          test -d libsdl3-mixer-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3-mixer/${SDL3_MIXER_VERSION}/libsdl3-mixer_${SDL3_MIXER_VERSION}.dsc"
-      - id: build-sdl3
-        run: |
-          cd libsdl3-3.*/
-          sudo apt-get build-dep -y .
-            dpkg-buildpackage -us -uc -b \
-            -Pnoinsttest,nodoc
-      - id: install-sdl3
+          test -d libsdl3-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3/${SDL3_VERSION}+ds-1/libsdl3_${SDL3_VERSION}+ds-1.dsc"
+          test -d libsdl3-image-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3-image/${SDL3_IMAGE_VERSION}+ds-2/libsdl3-image_${SDL3_IMAGE_VERSION}+ds-2.dsc"
+          test -d libsdl3-ttf-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3-ttf/${SDL3_TTF_VERSION}+ds-2/libsdl3-ttf_${SDL3_TTF_VERSION}+ds-2.dsc"
+          test -d libsdl3-mixer-3.*/ || dget -u "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libsdl3-mixer/${SDL3_MIXER_VERSION}+ds-1/libsdl3-mixer_${SDL3_MIXER_VERSION}+ds-1.dsc"
+      - id: install-build-deps
+        name: Install Build Dependencies
         shell: sudo bash {0}
         run: |
-          apt-get install -y \
-            ./libsdl3-0_3*.deb \
-            ./libsdl3-dev_3*.deb
+          (cd libsdl3-${{ env.SDL3_VERSION }}+ds/ && sudo apt-get build-dep -y .)
+          (cd libsdl3-image-${{ env.SDL3_IMAGE_VERSION }}+ds/ && sudo apt-get build-dep -y .)
+          (cd libsdl3-ttf-${{ env.SDL3_TTF_VERSION }}+ds/ && apt-get build-dep -y .)
+          (cd libsdl3-mixer-${{ env.SDL3_MIXER_VERSION }}+ds/ && sudo apt-get build-dep -y .)
+      - id: build-sdl3
+        name: Build SDL3
+        working-directory: "/tmp/libsdl3-${{ env.SDL3_VERSION }}+ds"
+        run: |
+          dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
+      - id: install-sdl3
+        name: Install SDL3
+        shell: sudo bash {0}
+        run: |
+          apt-get install -y ./libsdl3-0_${{ env.SDL3_VERSION }}*.deb ./libsdl3-dev_3*.deb
       - id: build-sdl3-image
-        working-directory: "/tmp/libsdl3-image-${{ env.SDL3_IMAGE_VERSION }}"
+        working-directory: "/tmp/libsdl3-image-${{ env.SDL3_IMAGE_VERSION }}+ds"
         background: true
         run: |
-          sudo apt-get build-dep -y .
-            dpkg-buildpackage -us -uc -b \
-            -Pnoinsttest,nodoc
+          dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
       - id: build-sdl3-ttf
-        working-directory: "/tmp/libsdl3-image-${{ env.SDL3_TTF_VERSION }}"
+        working-directory: "/tmp/libsdl3-ttf-${{ env.SDL3_TTF_VERSION }}+ds"
         background: true
         run: |
-          sudo apt-get build-dep -y .
-            dpkg-buildpackage -us -uc -b \
-            -Pnoinsttest,nodoc
+          dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
       - id: build-sdl3-mixer
-        working-directory: "/tmp/libsdl3-image-${{ env.SDL3_MIXER_VERSION }}"
+        working-directory: "/tmp/libsdl3-mixer-${{ env.SDL3_MIXER_VERSION }}+ds"
         background: true
         run: |
-          sudo apt-get build-dep -y .
-            dpkg-buildpackage -us -uc -b \
-            -Pnoinsttest,nodoc
+          dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
