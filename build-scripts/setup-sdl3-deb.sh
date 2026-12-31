@@ -75,11 +75,12 @@ build_dep \
     "libsdl3/${SDL3_VERSION}+ds-1/libsdl3_${SDL3_VERSION}+ds-1.dsc"
 
 pushd "libsdl3-${SDL3_VERSION}+ds"
-cp -f "$SDL3_PATCH" debian/patches/cdda
-echo cdda >>debian/patches/series
+patch -p1 "$SDL3_PATCH"
+# The pachtes require more dependencies
+sudo apt-get install dh-sequence-dlopenlibdeps cmake fcitx-libs-dev libasound2-dev libdbus-1-dev libdecor-0-dev>=0.2.0 libdrm-dev libegl-dev libfribidi-dev libgbm-dev libgl-dev libgles-dev libibus-1.0-dev libopengl-dev libpipewire-0.3-dev>=0.3.44 libpulse-dev libsndio-dev libthai-dev libudev-dev liburing-dev libvulkan-dev libwayland-dev libx11-dev libxcursor-dev libxext-dev libxfixes-dev libxi-dev libxinerama-dev libxkbcommon-dev libxrandr-dev libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev wayland-protocols
 dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
 popd
-
+exit 0
 sudo apt install \
 	--quiet --assume-yes --no-install-recommends --no-upgrade \
 	./libsdl3-0_${SDL3_VERSION}+ds-1_amd64.deb \
