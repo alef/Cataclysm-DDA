@@ -55,9 +55,11 @@ runs:
     - id: build-sdl3
       name: Build SDL3
       shell: bash
+      working-directory: "${{ inputs.prefix }}"
       run: |
         export INPUT_PREFIX=${{ inputs.prefix }}
-        source ${{ github.workspace }}/build-scripts/setup-sdl3-deb.sh
+        export SDL3_PATCH=${{ github.workspace }}/build-scripts/libsdl3-3.4.10+ds.patch
+        bash ${{ github.workspace }}/build-scripts/setup-sdl3-deb.sh
 
 # All remaining Debian build steps are disabled.
 

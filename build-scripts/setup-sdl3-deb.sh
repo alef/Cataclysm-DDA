@@ -6,13 +6,6 @@ export SDL3_IMAGE_VERSION=3.4.4
 export SDL3_TTF_VERSION=3.2.2
 export SDL3_MIXER_VERSION=3.2.4
 
-# Called from steup-sdl3-deb.yml github action
-mkdir --parents $INPUT_PREFIX || {
-    echo INPUT_PREFIX required
-    exit 1
-}
-
-cd $INPUT_PREFIX
 export DEBIAN_FRONTEND='noninteractive'
 export DEB_BUILD_OPTIONS='nocheck nodoc'
 export DEB_BUILD_PROFILES='noinsttest nodoc'
@@ -71,49 +64,10 @@ build_dep \
     "libsdl3/${SDL3_VERSION}+ds-1/libsdl3_${SDL3_VERSION}+ds-1.dsc"
 
 pushd "libsdl3-${SDL3_VERSION}+ds"
-cat >> debian/rules <<EOF
-confflags += \
-	-DBUILD_TESTING=OFF \
-	-DSDL_TESTS=OFF \
-	-DSDL_DEPS_SHARED=ON \
-	-DSDL_AUDIO=ON \
-	-DSDL_ALSA=ON \
-	-DSDL_ALSA_SHARED=ON \
-	-DSDL_DBUS=ON \
-	-DSDL_GPU=ON \
-	-DSDL_IBUS=ON \
-	-DSDL_KMSDRM=ON \
-	-DSDL_KMSDRM_SHARED=ON \
-	-DSDL_LIBUDEV=ON \
-	-DSDL_OPENGL=ON \
-	-DSDL_OPENGLES=ON \
-	-DSDL_PIPEWIRE=ON \
-	-DSDL_PIPEWIRE_SHARED=ON \
-	-DSDL_PULSEAUDIO=ON \
-	-DSDL_PULSEAUDIO_SHARED=ON \
-	-DSDL_RENDER=ON \
-	-DSDL_RENDER_GPU=ON \
-	-DSDL_RENDER_VULKAN=ON \
-	-DSDL_VIDEO=ON \
-	-DSDL_VULKAN=ON \
-	-DSDL_WAYLAND=ON \
-	-DSDL_WAYLAND_SHARED=ON \
-	-DSDL_WAYLAND_LIBDECOR=ON \
-	-DSDL_WAYLAND_LIBDECOR_SHARED=ON \
-	-DSDL_X11=ON \
-	-DSDL_X11_SHARED=ON \
-	-DBUILD_SHARED_LIBS=ON \
-	\$(NULL)
-
-execute_before_dh_auto_build:
-	test -s src/render/gpu/shaders/color.frag.spv.h
-	test -s src/render/gpu/shaders/linepoint.vert.spv.h
-	test -s src/render/vulkan/VULKAN_PixelShader_Colors.h
-	test -s src/render/vulkan/VULKAN_VertexShader.h
-EOF
-
+cp -f "$SDL3_PATCH" debian/patches/cdda
 dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
 popd
+
 sudo apt install \
 	--quiet --assume-yes --no-install-recommends --no-upgrade \
 	./libsdl3-0_${SDL3_VERSION}+ds-1_amd64.deb \

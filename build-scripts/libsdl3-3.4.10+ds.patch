@@ -1,0 +1,77 @@
+--- a/debian/rules
++++ b/debian/rules
+@@ -21,7 +21,9 @@
+ 
+ confflags = \
+ 	-DCMAKE_BUILD_RPATH_USE_ORIGIN=ON \
+-	-DSDL_ALSA_SHARED=OFF \
++	-DSDL_AUDIO=ON \
++	-DSDL_ALSA=ON \
++	-DSDL_ALSA_SHARED=ON \
+ 	-DSDL_DEPS_SHARED=ON \
+ 	-DSDL_EXAMPLES=ON \
+ 	-DSDL_FRIBIDI=ON \
+@@ -29,25 +31,45 @@
+ 	-DSDL_HIDAPI_LIBUSB_SHARED=OFF \
+ 	-DSDL_JACK=OFF \
+ 	-DSDL_JACK_SHARED=ON \
+-	-DSDL_KMSDRM_SHARED=OFF \
++	-DSDL_KMSDRM_SHARED=ON \
+ 	-DSDL_OSS=OFF \
+-	-DSDL_PULSEAUDIO_SHARED=OFF \
++	-DSDL_PULSEAUDIO_SHARED=ON \
+ 	-DSDL_RPATH=OFF \
+ 	-DSDL_RPI=OFF \
+ 	-DSDL_SHARED=ON \
+ 	-DSDL_SNDIO_SHARED=ON \
+ 	-DSDL_STATIC=ON \
+ 	-DSDL_STATIC_PIC=ON \
+-	-DSDL_TESTS=ON \
++	-DSDL_TESTS=OFF \
+ 	-DSDL_TESTS_TIMEOUT_MULTIPLIER=$(test_timeout_multiplier) \
+ 	-DSDL_TEST_LIBRARY=ON \
+ 	-DSDL_VENDOR_INFO="${DEB_VENDOR} ${DEB_VERSION}" \
+ 	-DSDL_VIVANTE=OFF \
+ 	-DSDL_X11=ON \
+-	-DSDL_X11_SHARED=OFF \
+-	-DSDLTEST_TIMEOUT_MULTIPLIER=$(test_timeout_multiplier) \
++	-DSDL_X11_SHARED=ON \
++	-DSDL_DBUS=ON \
++	-DSDL_GPU=ON \
++	-DSDL_IBUS=ON \
++	-DSDL_KMSDRM=ON \
++	-DSDL_LIBUDEV=ON \
++	-DSDL_OPENGL=ON \
++	-DSDL_OPENGLES=ON \
++	-DSDL_PIPEWIRE=ON \
++	-DSDL_PULSEAUDIO=ON \
++	-DSDL_RENDER=ON \
++	-DSDL_RENDER_GPU=ON \
++	-DSDL_RENDER_VULKAN=ON \
++	-DSDL_VIDEO=ON \
++	-DSDL_VULKAN=ON \
++	-DSDL_WAYLAND=ON \
++	-DSDL_WAYLAND_SHARED=ON \
++	-DSDL_WAYLAND_LIBDECOR=ON \
++	-DSDL_WAYLAND_LIBDECOR_SHARED=ON \
++	-DBUILD_SHARED_LIBS=ON \
++ 	-DBUILD_TESTING=OFF \
+ 	$(NULL)
+ 
++
+ ifneq ($(filter %-tests,$(built_binaries)),)
+   confflags += -DSDL_INSTALL_EXAMPLES=ON
+   confflags += -DSDL_INSTALL_TESTS=ON
+@@ -133,4 +155,10 @@
+ endif
+ 
+ override_dh_installchangelogs:
+-	dh_installchangelogs -- WhatsNew.txt
+\ No newline at end of file
++	dh_installchangelogs -- WhatsNew.txt
++
++execute_before_dh_auto_build:
++	test -s src/render/gpu/shaders/color.frag.spv.h
++	test -s src/render/gpu/shaders/linepoint.vert.spv.h
++	test -s src/render/vulkan/VULKAN_PixelShader_Colors.h
++	test -s src/render/vulkan/VULKAN_VertexShader.h
