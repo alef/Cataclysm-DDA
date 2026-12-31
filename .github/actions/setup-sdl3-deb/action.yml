@@ -49,7 +49,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        find "$${ inputs.prefix }}" -maxdepth 1 -type f -name '*.deb' -exec cp -t /tmp {} +
+        find "${{ inputs.prefix }}" -maxdepth 1 -type f -name '*.deb' -exec cp -t /tmp {} +
         test -n "$(find /tmp -maxdepth 1 -type f -name '*.deb' -print -quit)"
 
     - id: build-sdl3
