@@ -1,0 +1,62 @@
+name: Build SDL3 .deb packages
+description: Fetch Ubuntu source packages for SDL3, SDL3_image, SDL3_ttf, and SDL3_mixer and build .deb packages.
+inputs:
+  cache-key:
+    description: Cache key for the installed SDL3 prefix.
+    required: true
+  sdl3-version:
+    description: SDL3 source package version.
+    required: false
+    default: "3.4.10"
+  sdl3-image-version:
+    description: SDL3_image source package version.
+    required: false
+    default: "3.4.4"
+  sdl3-ttf-version:
+    description: SDL3_ttf source package version.
+    required: false
+    default: "3.2.2"
+  sdl3-mixer-version:
+    description: SDL3_mixer source package version.
+    required: false
+    default: "3.2.4"
+  prefix:
+    description: Installation prefix for SDL3 and satellite libraries.
+    required: true
+  stage-licenses:
+    description: Copy SDL3 license files into the workflow workspace.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - id: prepare-deb-cache
+      name: Prepare SDL3 Debian Package Cache
+      shell: bash
+      run: mkdir -p "${{ inputs.prefix }}"
+
+    - id: cache-sdl3-debs
+      name: Restore SDL3 Debian Packages
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: "${{ inputs.prefix }}"
+        key: ${{ inputs.cache-key }}-debs-sdl-${{ inputs.sdl3-version }}-image-${{ inputs.sdl3-image-version }}-ttf-${{ inputs.sdl3-ttf-version }}-mixer-${{ inputs.sdl3-mixer-version }}-ubuntu-24.04-v2
+
+    - id: restore-cached-debs
+      name: Restore Cached Debian Packages
+      if: steps.cache-sdl3-debs.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        find "$${ inputs.prefix }}" -maxdepth 1 -type f -name '*.deb' -exec cp -t /tmp {} +
+        test -n "$(find /tmp -maxdepth 1 -type f -name '*.deb' -print -quit)"
+
+    - id: build-sdl3
+      name: Build SDL3
+      shell: bash
+      run: |
+        source ${{ github.workspace }}/build-scripts/setup-sdl3-deb.sh
+
+# All remaining Debian build steps are disabled.
+

@@ -6,14 +6,24 @@ on:
       - CataAnalyzer-preset-test
   workflow_dispatch:
 
+env:
+  SDL3_VERSION: 3.4.10
+  SDL3_IMAGE_VERSION: 3.4.4
+  SDL3_TTF_VERSION: 3.2.2
+  SDL3_MIXER_VERSION: 3.2.4
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/build-sdl3-deb
+      - uses: ./.github/actions/setup-sdl3-deb
         with:
-          sdl3-version: 3.4.10
-          sdl3-image-version: 3.4.4
-          sdl3-ttf-version: 3.2.2
-          sdl3-mixer-version: 3.2.4
+          # prefix: "${{ github.workspace }}/sdl3_prefix"
+          prefix: "${{ runner.temp }}/sdl3_prefix"
+          stage-licenses: "true"
+          cache-key: cache-key-sdl3
+          sdl3-version: "${{ env.SDL3_VERSION }}"
+          sdl3-image-version: "${{ env.SDL3_IMAGE_VERSION }}"
+          sdl3-ttf-version: "${{ env.SDL3_TTF_VERSION }}"
+          sdl3-mixer-version: "${{ env.SDL3_MIXER_VERSION }}"
