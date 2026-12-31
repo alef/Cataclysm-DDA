@@ -1,5 +1,5 @@
 #!/bin/bash
-set -eo pipefail
+set -xeo pipefail
 
 export SDL3_VERSION=3.4.10
 export SDL3_IMAGE_VERSION=3.4.4
@@ -14,9 +14,20 @@ sudo --shell <<-EOF
     apt-get update && \
     apt-get install \
         --quiet --assume-yes --no-install-recommends --no-upgrade \
-        dpkg-dev debhelper devscripts build-essential fakeroot \
-        rsync xxd git ninja-build glslang-tools
+		debhelper \
+		devscripts \
+		build-essential \
+		ninja-build \
+		glslang-tools
 EOF
+
+# Packages already on GHA ubuntu-24.04
+[[ -n "$ACT" ]] && sudo apt-get install \
+	dpkg-dev \
+	fakeroot \
+	rsync \
+	git
+# xxd 
 
 # Prepare signature validation, use latest keyrings
 mkdir --parents --mode=700 ~/.gnupg
@@ -65,6 +76,7 @@ build_dep \
 
 pushd "libsdl3-${SDL3_VERSION}+ds"
 cp -f "$SDL3_PATCH" debian/patches/cdda
+echo cdda >>debian/patches/series
 dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
 popd
 
