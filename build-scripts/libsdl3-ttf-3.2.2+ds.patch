@@ -1,0 +1,44 @@
+--- /dev/null
++++ b/CMakePresets.json
+@@ -0,0 +1,23 @@
++{
++  "version": 2,
++  "cmakeMinimumRequired": {
++    "major": 3,
++    "minor": 20,
++    "patch": 0
++  },
++  "configurePresets": [
++	  {
++		  "name": "CDDA",
++		  "generator": "Ninja",
++		  "binaryDir": "obj-x86_64-linux-gnu",
++		  "cacheVariables": {
++			"BUILD_TESTING": "OFF",
++			"SDL_TESTS": "OFF",
++			"SDLTTF_VENDORED": "OFF",
++			"SDLTTF_STRICT": "ON",
++			"SDLTTF_PLUTOSVG": "OFF",
++			"BUILD_SHARED_LIBS": "ON"
++		  }
++	  }
++  ]
++}
+--- a/debian/rules
++++ b/debian/rules
+@@ -9,7 +9,7 @@
+ 
+ built_binaries := $(shell dh_listpackages)
+ 
+-confflags := -DSDLTTF_STRICT=ON
++confflags := --preset CDDA -DSDLTTF_STRICT=ON
+ 
+ confflags += -DSDLTTF_HARFBUZZ=ON
+ confflags += -DSDLTTF_PLUTOSVG=OFF
+@@ -47,3 +47,6 @@
+ ifneq ($(filter %-tests,$(built_binaries)),)
+ 	chmod --recursive --changes a+rX,u+w,og-w debian/*-tests/usr/libexec/installed-tests
+ endif
++
++execute_before_dh_auto_build:
++	test -s examples/testgputext/shaders/shader.vert.spv.h

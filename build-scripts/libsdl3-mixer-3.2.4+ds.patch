@@ -1,0 +1,51 @@
+--- /dev/null
++++ b/CMakePresets.json
+@@ -0,0 +1,37 @@
++{
++  "version": 2,
++  "cmakeMinimumRequired": {
++    "major": 3,
++    "minor": 20,
++    "patch": 0
++  },
++  "configurePresets": [
++	  {
++		  "name": "CDDA",
++		  "generator": "Ninja",
++		  "binaryDir": "cmake-build",
++		  "cacheVariables": {
++			"BUILD_TESTING": "OFF",
++			"SDL_TESTS": "OFF",
++			"SDLMIXER_VENDORED": "OFF",
++			"SDLMIXER_DEPS_SHARED": "OFF",
++			"SDLMIXER_STRICT": "ON",
++			"SDLMIXER_FLAC": "ON",
++			"SDLMIXER_FLAC_LIBFLAC": "ON",
++			"SDLMIXER_FLAC_DRFLAC": "OFF",
++			"SDLMIXER_MP3": "ON",
++			"SDLMIXER_MP3_MPG123": "ON",
++			"SDLMIXER_MP3_DRMP3": "OFF",
++			"SDLMIXER_VORBIS_VORBISFILE": "ON",
++			"SDLMIXER_VORBIS_STB": "OFF",
++			"SDLMIXER_VORBIS_TREMOR": "OFF",
++			"SDLMIXER_WAVPACK": "ON",
++			"SDLMIXER_OPUS": "OFF",
++			"SDLMIXER_MOD": "OFF",
++			"SDLMIXER_MIDI": "OFF",
++			"SDLMIXER_GME": "OFF",
++			"BUILD_SHARED_LIBS": "ON"
++		  }
++	  }
++  ]
++}
+--- a/debian/rules
++++ b/debian/rules
+@@ -14,7 +14,7 @@
+ 
+ built_binaries := $(shell dh_listpackages)
+ 
+-confflags :=
++confflags := --preset CDDA
+ confflags += -DSDLMIXER_DEPS_SHARED=OFF
+ confflags += -DSDLMIXER_REVISION=$(DEB_VERSION_UPSTREAM_REVISION)
+ confflags += -DSDLMIXER_STRICT=ON

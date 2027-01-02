@@ -48,6 +48,8 @@ runs:
         INPUT_PREFIX: "${{ inputs.prefix }}"
         SDL3_PATCH: "${{ github.workspace }}/build-scripts/libsdl3-3.4.10+ds.patch"
         SDL3_IMAGE_PATCH: "${{ github.workspace }}/build-scripts/libsdl3-image-3.4.4+ds.patch"
+        SDL3_TTF_PATCH: "${{ github.workspace }}/build-scripts/libsdl3-ttf-3.2.2+ds.patch"
+        SDL3_MIXER_PATCH: "${{ github.workspace }}/build-scripts/libsdl3-mixer-3.2.4+ds.patch"
       name: Build SDL3
       shell: bash
       working-directory: "${{ inputs.prefix }}"

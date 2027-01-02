@@ -105,6 +105,7 @@ sudo apt install \
 
 # Image, TTF and mixer
 sudo apt-get install \
+	libjpeg-dev libtiff-dev libwebp-dev \
 	fonts-noto-mono libharfbuzz-dev
 build_dep \
     "libsdl3-image-${SDL3_IMAGE_VERSION}+ds" \
@@ -127,20 +128,9 @@ dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
 popd
 
 pushd "libsdl3-ttf-${SDL3_TTF_VERSION}+ds"
-cat >> debian/rules <<'EOF'
-
-confflags += \
-	-DBUILD_TESTING=OFF \
-	-DSDL_TESTS=OFF \
-	-DSDLTTF_VENDORED=OFF \
-	-DSDLTTF_STRICT=ON \
-	-DSDLTTF_PLUTOSVG=OFF \
-	-DBUILD_SHARED_LIBS=ON \
-	$(NULL)
-
-execute_before_dh_auto_build:
-	test -s examples/testgputext/shaders/shader.vert.spv.h
-EOF
+if patch --dry-run --batch --forward --strip=1 --input="$SDL3_TTF_PATCH"; then
+	patch --batch --forward --strip=1 --input="$SDL3_TTF_PATCH"
+fi
 dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
 popd
 
@@ -148,30 +138,8 @@ sudo apt install \
 	libwavpack-dev
 
 pushd libsdl3-mixer-${SDL3_MIXER_VERSION}+ds
-cat >> debian/rules <<'EOF'
-
-confflags += \
-	-DBUILD_TESTING=OFF \
-	-DSDL_TESTS=OFF \
-	-DSDLMIXER_VENDORED=OFF \
-	-DSDLMIXER_DEPS_SHARED=OFF \
-	-DSDLMIXER_STRICT=ON \
-	-DSDLMIXER_FLAC=ON \
-	-DSDLMIXER_FLAC_LIBFLAC=ON \
-	-DSDLMIXER_FLAC_DRFLAC=OFF \
-	-DSDLMIXER_MP3=ON \
-	-DSDLMIXER_MP3_MPG123=ON \
-	-DSDLMIXER_MP3_DRMP3=OFF \
-	-DSDLMIXER_VORBIS_VORBISFILE=ON \
-	-DSDLMIXER_VORBIS_STB=OFF \
-	-DSDLMIXER_VORBIS_TREMOR=OFF \
-	-DSDLMIXER_WAVPACK=ON \
-	-DSDLMIXER_OPUS=OFF \
-	-DSDLMIXER_MOD=OFF \
-	-DSDLMIXER_MIDI=OFF \
-	-DSDLMIXER_GME=OFF \
-	-DBUILD_SHARED_LIBS=ON \
-	$(NULL)
-EOF
+if patch --dry-run --batch --forward --strip=1 --input="$SDL3_MIXER_PATCH"; then
+	patch --batch --forward --strip=1 --input="$SDL3_MIXER_PATCH"
+fi
 dpkg-buildpackage -us -uc -b -Pnoinsttest,nodoc
 popd
