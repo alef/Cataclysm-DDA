@@ -1,0 +1,44 @@
+--- /dev/null
++++ b/CMakePresets.json
+@@ -0,0 +1,30 @@
++{
++  "version": 2,
++  "cmakeMinimumRequired": {
++    "major": 3,
++    "minor": 20,
++    "patch": 0
++  },
++  "configurePresets": [
++	  {
++		  "name": "CDDA",
++		  "generator": "Ninja",
++		  "binaryDir": "obj-x86_64-linux-gnu",
++		  "cacheVariables": {
++			"BUILD_TESTING": "OFF",
++			"SDL_TESTS": "OFF",
++			"SDLIMAGE_VENDORED": "OFF",
++			"SDLIMAGE_DEPS_SHARED": "OFF",
++			"SDLIMAGE_STRICT": "ON",
++			"SDLIMAGE_PNG": "ON",
++			"SDLIMAGE_PNG_LIBPNG": "ON",
++			"SDLIMAGE_JPG": "ON",
++			"SDLIMAGE_AVIF": "OFF",
++			"SDLIMAGE_JXL": "OFF",
++			"SDLIMAGE_TIF": "OFF",
++			"SDLIMAGE_WEBP": "OFF",
++			"BUILD_SHARED_LIBS": "ON"
++		  }
++	  }
++  ]
++}
+--- a/debian/rules
++++ b/debian/rules
+@@ -6,7 +6,7 @@
+ 
+ built_binaries := $(shell dh_listpackages)
+ 
+-confflags = -DSDLIMAGE_REVISION=$(DEB_VERSION_UPSTREAM_REVISION)
++confflags = --preset CDDA -DSDLIMAGE_REVISION=$(DEB_VERSION_UPSTREAM_REVISION)
+ confflags += -DSDLIMAGE_STRICT=ON
+ confflags += -DSDLIMAGE_VENDORED=OFF
+ 

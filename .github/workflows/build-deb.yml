@@ -19,10 +19,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-sdl3-deb
         with:
-          # prefix: "${{ github.workspace }}/sdl3_prefix"
-          prefix: "${{ runner.temp }}/sdl3_prefix"
+          prefix: ${{ (env.ACT != '' && format('{0}/sdl3_prefix', runner.temp)) || format('{0}/sdl3_prefix', github.workspace) }}
           stage-licenses: "true"
-          cache-key: cache-key-sdl3
+          cache-key: libsdl3-sdl-${{ env.SDL3_VERSION }}-image-${{ env.SDL3_IMAGE_VERSION }}-ttf-${{ env.SDL3_TTF_VERSION }}-mixer-${{ env.SDL3_MIXER_VERSION }}-ubuntu-24.04-v2
           sdl3-version: "${{ env.SDL3_VERSION }}"
           sdl3-image-version: "${{ env.SDL3_IMAGE_VERSION }}"
           sdl3-ttf-version: "${{ env.SDL3_TTF_VERSION }}"
